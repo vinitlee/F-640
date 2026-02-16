@@ -1,0 +1,9 @@
+{
+  "C_Cpp.default.includePath": [
+    "~/.pebble-sdk/SDKs/current/sdk-core/pebble/emery/include",
+    "~/.pebble-sdk/SDKs/current/sdk-core/pebble/aplite/include",
+    "build/include",
+    "build/emery",
+    "build/aplite"
+  ]
+}

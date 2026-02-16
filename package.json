@@ -1,0 +1,78 @@
+{
+  "name": "f-640",
+  "author": "vinitlee",
+  "version": "0.1.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.0.6"
+  },
+  "pebble": {
+    "displayName": "F-640",
+    "uuid": "f79a01fc-452b-431e-b6be-22ecfc083f67",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "messageKeys": [
+      "DialColor",
+      "DigitsColor",
+      "ScreenColor",
+      "ShadowColor",
+      "OuterBezelColor",
+      "TitleColor",
+      "LinesColor",
+      "DecalsColor",
+      "MiniButtonsColor"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "MENU_ICON",
+          "file": "images/appicon.png",
+          "menuIcon": true
+        },
+        {
+          "type": "bitmap",
+          "name": "BUTTON_LABELS",
+          "file": "images/labels.png",
+          "memoryFormat": "1BitPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "DECO_EMERY",
+          "file": "images/emery.png",
+          "memoryFormat": "1BitPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "DECO_SUBTITLE",
+          "file": "images/subtitle.png",
+          "memoryFormat": "1BitPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "DECO_IP_RATING",
+          "file": "images/ip_rating.png",
+          "memoryFormat": "1BitPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "DECO_CORE",
+          "file": "images/core.png",
+          "memoryFormat": "1BitPalette"
+        }
+      ]
+    }
+  }
+}
