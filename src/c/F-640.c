@@ -1,9 +1,107 @@
 #include <pebble.h>
 #include "layers/DialLayer.h"
 
+#define SETTINGS_KEY 0
+
 static Window *s_window;
 static TextLayer *s_time_layer;
 static DialLayer *s_dial_layer;
+
+typedef struct ClaySettings
+{
+  GColor dial_color;
+  GColor digits_color;
+  GColor screen_color;
+  GColor shadow_color;
+  GColor outer_bezel_color;
+  GColor deco_1_color;
+  GColor lines_color;
+  GColor deco_3_color;
+  GColor mini_button_color;
+} ClaySettings;
+static ClaySettings settings;
+
+static void prv_save_settings()
+{
+  persist_write_data(SETTINGS_KEY, &settings, sizeof(settings));
+}
+
+static void prv_load_settings()
+{
+  persist_read_data(SETTINGS_KEY, &settings, sizeof(settings));
+}
+
+static void prv_apply_settings()
+{
+  dial_layer_set_colors(
+      s_dial_layer,
+      settings.dial_color,
+      settings.digits_color,
+      settings.screen_color,
+      settings.shadow_color,
+      settings.outer_bezel_color,
+      settings.deco_1_color,
+      settings.lines_color,
+      settings.deco_3_color,
+      settings.mini_button_color);
+  text_layer_set_text_color(s_time_layer, settings.digits_color);
+}
+
+static void prv_inbox_received_handler(DictionaryIterator *iter, void *context)
+{
+  APP_LOG(APP_LOG_LEVEL_DEBUG, "prv_inbox_received_handler start");
+
+  Tuple *dial_color_t = dict_find(iter, MESSAGE_KEY_DialColor);
+  if (dial_color_t)
+  {
+    settings.dial_color = GColorFromHEX(dial_color_t->value->int32);
+  }
+  Tuple *digits_color_t = dict_find(iter, MESSAGE_KEY_DigitsColor);
+  if (digits_color_t)
+  {
+    settings.digits_color = GColorFromHEX(digits_color_t->value->int32);
+  }
+  Tuple *screen_color_t = dict_find(iter, MESSAGE_KEY_ScreenColor);
+  if (screen_color_t)
+  {
+    settings.screen_color = GColorFromHEX(screen_color_t->value->int32);
+  }
+  Tuple *shadow_color_t = dict_find(iter, MESSAGE_KEY_ShadowColor);
+  if (shadow_color_t)
+  {
+    settings.shadow_color = GColorFromHEX(shadow_color_t->value->int32);
+  }
+  Tuple *outer_bezel_color_t = dict_find(iter, MESSAGE_KEY_OuterBezelColor);
+  if (outer_bezel_color_t)
+  {
+    settings.outer_bezel_color = GColorFromHEX(outer_bezel_color_t->value->int32);
+  }
+  Tuple *deco_1_color_t = dict_find(iter, MESSAGE_KEY_TitleColor);
+  if (deco_1_color_t)
+  {
+    settings.deco_1_color = GColorFromHEX(deco_1_color_t->value->int32);
+  }
+  Tuple *lines_color_t = dict_find(iter, MESSAGE_KEY_LinesColor);
+  if (lines_color_t)
+  {
+    settings.lines_color = GColorFromHEX(lines_color_t->value->int32);
+  }
+  Tuple *deco_3_color_t = dict_find(iter, MESSAGE_KEY_DecalsColor);
+  if (deco_3_color_t)
+  {
+    settings.deco_3_color = GColorFromHEX(deco_3_color_t->value->int32);
+  }
+  Tuple *mini_button_color_t = dict_find(iter, MESSAGE_KEY_MiniButtonsColor);
+  if (mini_button_color_t)
+  {
+    settings.mini_button_color = GColorFromHEX(mini_button_color_t->value->int32);
+  }
+
+  prv_apply_settings();
+  prv_save_settings();
+
+  APP_LOG(APP_LOG_LEVEL_DEBUG, "prv_inbox_received_handler end");
+}
 
 static void update_time()
 {
@@ -13,7 +111,12 @@ static void update_time()
 
   // Write the current hours and minutes into a buffer
   static char s_buffer[8];
-  strftime(s_buffer, sizeof(s_buffer), clock_is_24h_style() ? "%H:%M" : "%I:%M", tick_time);
+  // strftime(s_buffer, sizeof(s_buffer), clock_is_24h_style() ? "%H:%M" : "%I:%M", tick_time);
+  strftime(
+      s_buffer,
+      sizeof(s_buffer),
+      clock_is_24h_style() ? "%k:%M" : "%l:%M",
+      tick_time);
 
   // Display this time on the TextLayer
   text_layer_set_text(s_time_layer, s_buffer);
@@ -30,104 +133,43 @@ static void prv_window_load(Window *window)
   GRect bounds = layer_get_bounds(window_layer);
 
   s_dial_layer = dial_layer_create(bounds);
-  // dial_layer_set_colors(s_dial_layer,
-  //                       GColorBlack,
-  //                       GColorBlack,
-  //                       GColorOxfordBlue,
-  //                       GColorBlack,
-  //                       GColorArmyGreen,
-  //                       GColorWhite,
-  //                       GColorLightGray,
-  //                       GColorArmyGreen,
-  //                       GColorRajah);
-  // dial_layer_set_colors(s_dial_layer,
-  //                       GColorDukeBlue,
-  //                       GColorBlack,
-  //                       GColorChromeYellow,
-  //                       GColorBlack,
-  //                       GColorVividCerulean,
-  //                       GColorYellow,
-  //                       GColorLightGray,
-  //                       GColorOrange,
-  //                       GColorYellow);
-  dial_layer_set_colors(s_dial_layer,
-                        GColorBulgarianRose,     // dial_color
-                        GColorBlack,             // digits_color
-                        GColorCeleste,           // screen_color
-                        GColorBlack,             // shadow_color
-                        GColorDarkCandyAppleRed, // outer_bezel_color
-                        GColorWhite,             // deco_1_color
-                        GColorLightGray,         // lines_color
-                        GColorYellow,            // deco_3_color
-                        GColorYellow             // mini_button_color
-  );
   layer_add_child(window_layer, dial_layer_get_layer(s_dial_layer));
 
   tick_timer_service_subscribe(MINUTE_UNIT, prv_tick_handler);
 
+  light_set_color_rgb888(0x00FF5500);
+
   GRect text_frame = dial_layer_get_subframe(s_dial_layer);
-  text_frame.origin.y += 21;
+  text_frame.origin.x += 6;
+  text_frame.origin.y += 44;
   s_time_layer = text_layer_create(text_frame);
   update_time();
-  text_layer_set_font(s_time_layer, fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS));
-  text_layer_set_text_color(s_time_layer, GColorDukeBlue);
+  // text_layer_set_font(s_time_layer, fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS));
+  text_layer_set_font(s_time_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CasioClassic_46)));
+  text_layer_set_text_color(s_time_layer, GColorBlack);
   text_layer_set_background_color(s_time_layer, GColorClear);
-  text_layer_set_text_alignment(s_time_layer, GTextAlignmentCenter);
+  text_layer_set_text_alignment(s_time_layer, GTextAlignmentLeft);
   layer_add_child(window_layer, text_layer_get_layer(s_time_layer));
+
+  // Fallbacks
+  settings = (ClaySettings){
+      .dial_color = GColorWhite,
+      .digits_color = GColorMagenta,
+      .screen_color = GColorYellow,
+      .shadow_color = GColorMagenta,
+      .outer_bezel_color = GColorMagenta,
+      .deco_1_color = GColorMagenta,
+      .lines_color = GColorMagenta,
+      .deco_3_color = GColorMagenta,
+      .mini_button_color = GColorMagenta,
+  };
+  prv_load_settings();
+  prv_apply_settings();
 }
 
 static void prv_window_unload(Window *window)
 {
   text_layer_destroy(s_time_layer);
-}
-
-static void prv_inbox_received_handler(DictionaryIterator *iter, void *context)
-{
-  // Tuple *dial_color_t = dict_find(iter, MESSAGE_KEY_DialColor);
-  // if (dial_color_t)
-  // {
-  //   GColor dial_color = GColorFromHEX(dial_color_t->value->int32);
-  // }
-  // Tuple *digits_color_t = dict_find(iter, MESSAGE_KEY_DigitsColor);
-  // if (digits_color_t)
-  // {
-  //   GColor digits_color = GColorFromHEX(digits_color_t->value->int32);
-  // }
-  // Tuple *screen_color_t = dict_find(iter, MESSAGE_KEY_ScreenColor);
-  // if (screen_color_t)
-  // {
-  //   GColor screen_color = GColorFromHEX(screen_color_t->value->int32);
-  // }
-  // Tuple *shadow_color_t = dict_find(iter, MESSAGE_KEY_ShadowColor);
-  // if (shadow_color_t)
-  // {
-  //   GColor shadow_color = GColorFromHEX(shadow_color_t->value->int32);
-  // }
-  // Tuple *outer_bezel_color_t = dict_find(iter, MESSAGE_KEY_OuterBezelColor);
-  // if (outer_bezel_color_t)
-  // {
-  //   GColor outer_bezel_color = GColorFromHEX(outer_bezel_color_t->value->int32);
-  // }
-  // Tuple *deco_1_color_t = dict_find(iter, MESSAGE_KEY_TitleColor);
-  // if (deco_1_color_t)
-  // {
-  //   GColor deco_1_color = GColorFromHEX(deco_1_color_t->value->int32);
-  // }
-  // Tuple *lines_color_t = dict_find(iter, MESSAGE_KEY_LinesColor);
-  // if (lines_color_t)
-  // {
-  //   GColor lines_color = GColorFromHEX(lines_color_t->value->int32);
-  // }
-  // Tuple *deco_3_color_t = dict_find(iter, MESSAGE_KEY_DecalsColor);
-  // if (deco_3_color_t)
-  // {
-  //   GColor deco_3_color = GColorFromHEX(deco_3_color_t->value->int32);
-  // }
-  // Tuple *mini_button_color_t = dict_find(iter, MESSAGE_KEY_MiniButtonsColor);
-  // if (mini_button_color_t)
-  // {
-  //   GColor mini_button_color = GColorFromHEX(mini_button_color_t->value->int32);
-  // }
 }
 
 static void prv_init(void)
@@ -141,6 +183,7 @@ static void prv_init(void)
   window_stack_push(s_window, animated);
 
   app_message_register_inbox_received(prv_inbox_received_handler);
+  app_message_open(128, 128);
 }
 
 static void prv_deinit(void)

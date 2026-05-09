@@ -71,6 +71,11 @@
           "name": "DECO_CORE",
           "file": "images/core.png",
           "memoryFormat": "1BitPalette"
+        },
+        {
+          "type": "font",
+          "name": "CasioClassic_46",
+          "file": "CasioClassic_46.pbf"
         }
       ]
     }

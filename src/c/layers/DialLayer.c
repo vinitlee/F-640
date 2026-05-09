@@ -240,6 +240,8 @@ void dial_layer_set_colors(DialLayer *self,
 
     gbitmap_set_palette(data->subtitle_bmp, data->deco_3_palette, false);
     gbitmap_set_palette(data->core_bmp, data->deco_3_palette, false);
+
+    layer_mark_dirty(self->layer);
 }
 GRect dial_layer_get_subframe(DialLayer *self)
 {
