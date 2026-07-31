@@ -74,8 +74,18 @@
         },
         {
           "type": "font",
-          "name": "CasioClassic_46",
-          "file": "CasioClassic_46.pbf"
+          "name": "Clasio_8o_48",
+          "file": "Clasio_8o_Cond_48.pbf"
+        },
+        {
+          "type": "font",
+          "name": "Clasio_8o_32",
+          "file": "Clasio_8o_32.pbf"
+        },
+        {
+          "type": "font",
+          "name": "Clasio_8o_24",
+          "file": "Clasio_8o_24.pbf"
         }
       ]
     }

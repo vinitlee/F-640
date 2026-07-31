@@ -4,7 +4,14 @@
 #define SETTINGS_KEY 0
 
 static Window *s_window;
+
 static TextLayer *s_time_layer;
+static TextLayer *s_time_imprint_layer;
+static TextLayer *s_sec_layer;
+static TextLayer *s_sec_imprint_layer;
+static TextLayer *s_cal_layer;
+static TextLayer *s_cal_imprint_layer;
+
 static DialLayer *s_dial_layer;
 
 typedef struct ClaySettings
@@ -140,16 +147,63 @@ static void prv_window_load(Window *window)
   light_set_color_rgb888(0x00FF5500);
 
   GRect text_frame = dial_layer_get_subframe(s_dial_layer);
-  text_frame.origin.x += 6;
-  text_frame.origin.y += 44;
+  text_frame.origin.x += 4;
+  text_frame.origin.y += 40;
   s_time_layer = text_layer_create(text_frame);
   update_time();
   // text_layer_set_font(s_time_layer, fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS));
-  text_layer_set_font(s_time_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_CasioClassic_46)));
+  text_layer_set_font(s_time_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_48)));
   text_layer_set_text_color(s_time_layer, GColorBlack);
   text_layer_set_background_color(s_time_layer, GColorClear);
   text_layer_set_text_alignment(s_time_layer, GTextAlignmentLeft);
+
+  s_time_imprint_layer = text_layer_create(text_frame);
+  text_layer_set_text(s_time_imprint_layer, "__:__");
+  text_layer_set_font(s_time_imprint_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_48)));
+  text_layer_set_text_color(s_time_imprint_layer, GColorYellow);
+  text_layer_set_background_color(s_time_imprint_layer, GColorClear);
+  text_layer_set_text_alignment(s_time_imprint_layer, GTextAlignmentLeft);
+
+  text_frame.origin.x += 120;
+  text_frame.origin.y += 16;
+  text_frame.size.w = 100;
+  s_sec_layer = text_layer_create(text_frame);
+  text_layer_set_font(s_sec_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_32)));
+  text_layer_set_text_color(s_sec_layer, GColorBlack);
+  text_layer_set_background_color(s_sec_layer, GColorClear);
+  text_layer_set_text_alignment(s_sec_layer, GTextAlignmentLeft);
+  text_layer_set_text(s_sec_layer, "00");
+
+  s_sec_imprint_layer = text_layer_create(text_frame);
+  text_layer_set_font(s_sec_imprint_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_32)));
+  text_layer_set_text_color(s_sec_imprint_layer, GColorYellow);
+  text_layer_set_background_color(s_sec_imprint_layer, GColorClear);
+  text_layer_set_text_alignment(s_sec_imprint_layer, GTextAlignmentLeft);
+  text_layer_set_text(s_sec_imprint_layer, "__");
+
+  text_frame = dial_layer_get_subframe(s_dial_layer);
+  text_frame.origin.x += 102;
+  text_frame.origin.y += 8;
+  s_cal_layer = text_layer_create(text_frame);
+  text_layer_set_font(s_cal_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_24)));
+  text_layer_set_text_color(s_cal_layer, GColorBlack);
+  text_layer_set_background_color(s_cal_layer, GColorClear);
+  text_layer_set_text_alignment(s_cal_layer, GTextAlignmentLeft);
+  text_layer_set_text(s_cal_layer, "5-03");
+
+  s_cal_imprint_layer = text_layer_create(text_frame);
+  text_layer_set_font(s_cal_imprint_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_24)));
+  text_layer_set_text_color(s_cal_imprint_layer, GColorYellow);
+  text_layer_set_background_color(s_cal_imprint_layer, GColorClear);
+  text_layer_set_text_alignment(s_cal_imprint_layer, GTextAlignmentLeft);
+  text_layer_set_text(s_cal_imprint_layer, "_-__");
+
+  layer_add_child(window_layer, text_layer_get_layer(s_time_imprint_layer));
   layer_add_child(window_layer, text_layer_get_layer(s_time_layer));
+  layer_add_child(window_layer, text_layer_get_layer(s_sec_imprint_layer));
+  layer_add_child(window_layer, text_layer_get_layer(s_sec_layer));
+  layer_add_child(window_layer, text_layer_get_layer(s_cal_imprint_layer));
+  layer_add_child(window_layer, text_layer_get_layer(s_cal_layer));
 
   // Fallbacks
   settings = (ClaySettings){
