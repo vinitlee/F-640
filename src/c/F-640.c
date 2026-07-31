@@ -117,21 +117,33 @@ static void update_time()
   struct tm *tick_time = localtime(&temp);
 
   // Write the current hours and minutes into a buffer
-  static char s_buffer[8];
+  static char s_time_buffer[8];
   // strftime(s_buffer, sizeof(s_buffer), clock_is_24h_style() ? "%H:%M" : "%I:%M", tick_time);
   strftime(
-      s_buffer,
-      sizeof(s_buffer),
+      s_time_buffer,
+      sizeof(s_time_buffer),
       clock_is_24h_style() ? "%k:%M" : "%l:%M",
       tick_time);
 
   // Display this time on the TextLayer
-  text_layer_set_text(s_time_layer, s_buffer);
+  text_layer_set_text(s_time_layer, s_time_buffer);
+}
+
+static void update_cal()
+{
+  // Get a tm structure
+  time_t temp = time(NULL);
+  struct tm *tick_time = localtime(&temp);
+
+  static char s_cal_buffer[8];
+  snprintf(s_cal_buffer, sizeof(s_cal_buffer), "%d-%d", tick_time->tm_mon + 1, tick_time->tm_mday);
+  text_layer_set_text(s_cal_layer, s_cal_buffer);
 }
 
 static void prv_tick_handler(struct tm *tick_time, TimeUnits units_changed)
 {
   update_time();
+  update_cal();
 }
 
 static void prv_window_load(Window *window)
@@ -144,7 +156,7 @@ static void prv_window_load(Window *window)
 
   tick_timer_service_subscribe(MINUTE_UNIT, prv_tick_handler);
 
-  light_set_color_rgb888(0x00FF5500);
+  light_set_color_rgb888(0x00FF4400);
 
   GRect text_frame = dial_layer_get_subframe(s_dial_layer);
   text_frame.origin.x += 4;
@@ -189,7 +201,7 @@ static void prv_window_load(Window *window)
   text_layer_set_text_color(s_cal_layer, GColorBlack);
   text_layer_set_background_color(s_cal_layer, GColorClear);
   text_layer_set_text_alignment(s_cal_layer, GTextAlignmentLeft);
-  text_layer_set_text(s_cal_layer, "5-03");
+  text_layer_set_text(s_cal_layer, "_-__"); // TODO: Make better
 
   s_cal_imprint_layer = text_layer_create(text_frame);
   text_layer_set_font(s_cal_imprint_layer, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_24)));
@@ -219,6 +231,8 @@ static void prv_window_load(Window *window)
   };
   prv_load_settings();
   prv_apply_settings();
+
+  speaker_play_tone(4000, 30, 40, SpeakerWaveformSquare);
 }
 
 static void prv_window_unload(Window *window)
