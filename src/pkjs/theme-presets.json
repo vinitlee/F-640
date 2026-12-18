@@ -1,0 +1,104 @@
+[
+  {
+    "id": "original",
+    "name": "Original",
+    "description": "Blue bezel, red controls and the original warm LCD.",
+    "colors": {}
+  },
+  {
+    "id": "resin",
+    "name": "Classic Resin",
+    "description": "Black case, slate trim, red accents and an olive LCD.",
+    "colors": {
+      "DialColor": "0x000000",
+      "OuterBezelColor": "0x555555",
+      "TitleColor": "0xFFFFFF",
+      "LinesColor": "0xAAAAAA",
+      "DecalsColor": "0xAAAAAA",
+      "MiniButtonsColor": "0xAA0000",
+      "ScreenColor": "0xAAAA55",
+      "ShadowColor": "0x55AA55",
+      "DigitsColor": "0x000000"
+    }
+  },
+  {
+    "id": "steel",
+    "name": "Silver Steel",
+    "description": "Silver dial, blue details and a neutral LCD.",
+    "colors": {
+      "DialColor": "0xAAAAAA",
+      "OuterBezelColor": "0x555555",
+      "TitleColor": "0x000000",
+      "LinesColor": "0x555555",
+      "DecalsColor": "0x000055",
+      "MiniButtonsColor": "0x000055",
+      "ScreenColor": "0xAAAAAA",
+      "ShadowColor": "0xAAAA55",
+      "DigitsColor": "0x000000"
+    }
+  },
+  {
+    "id": "gold",
+    "name": "Champagne Gold",
+    "description": "Gold-tone case, dark lettering and a warm display.",
+    "colors": {
+      "DialColor": "0xAAAA55",
+      "OuterBezelColor": "0xFFFF55",
+      "TitleColor": "0x000000",
+      "LinesColor": "0x555500",
+      "DecalsColor": "0x000000",
+      "MiniButtonsColor": "0x555500",
+      "ScreenColor": "0xFFFFAA",
+      "ShadowColor": "0xAAAA55",
+      "DigitsColor": "0x000000"
+    }
+  },
+  {
+    "id": "marine",
+    "name": "Marine Sport",
+    "description": "Navy, teal and orange with a pale green LCD.",
+    "colors": {
+      "DialColor": "0x000055",
+      "OuterBezelColor": "0x00AAAA",
+      "TitleColor": "0xFFFFFF",
+      "LinesColor": "0xAAAAAA",
+      "DecalsColor": "0x55FFFF",
+      "MiniButtonsColor": "0xFF5500",
+      "ScreenColor": "0xAAFFAA",
+      "ShadowColor": "0xAAAA55",
+      "DigitsColor": "0x000000"
+    }
+  },
+  {
+    "id": "utility",
+    "name": "Utility Yellow",
+    "description": "Hi-vis amber resin, black detailing and a gray LCD.",
+    "colors": {
+      "DialColor": "0xFFAA00",
+      "OuterBezelColor": "0x555500",
+      "TitleColor": "0x000000",
+      "LinesColor": "0x555500",
+      "DecalsColor": "0x000000",
+      "MiniButtonsColor": "0xAA0000",
+      "ScreenColor": "0xAAAAAA",
+      "ShadowColor": "0xAAAA55",
+      "DigitsColor": "0x000000"
+    }
+  },
+  {
+    "id": "negative",
+    "name": "Negative LCD",
+    "description": "Graphite case, subdued markings and light-on-dark digits.",
+    "colors": {
+      "DialColor": "0x000000",
+      "OuterBezelColor": "0x555555",
+      "TitleColor": "0xAAAAAA",
+      "LinesColor": "0x555555",
+      "DecalsColor": "0xAAAAAA",
+      "MiniButtonsColor": "0xAAAAAA",
+      "ScreenColor": "0x000000",
+      "ShadowColor": "0x555555",
+      "DigitsColor": "0xAAAAAA"
+    }
+  }
+]

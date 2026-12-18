@@ -1,4 +1,10 @@
-var theme = require("./theme.json");
+var themes = require("./presets");
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
 
 module.exports = [
   {
@@ -6,24 +12,30 @@ module.exports = [
     defaultValue: "F-640",
   },
   {
-    type: "text",
-    defaultValue: "Watchface styling configuration",
-  },
-  {
     type: "section",
     items: [
-      { type: "heading", defaultValue: "Colors" }
-    ].concat(theme.map(function (color) {
-      return {
-        type: "color",
-        messageKey: color.messageKey,
-        defaultValue: color.defaultValue,
-        label: color.label,
-      };
-    })),
+      {
+        type: "radiogroup",
+        id: "themes",
+        messageKey: "ThemePreset", // Phone-only selection; index.js sends actual colors.
+        label: "Choose a theme",
+        defaultValue: themes.defaultId,
+        options: themes.presets.map(function (preset) {
+          return {
+            value: preset.id,
+            label: '<span class="f640-choice">' +
+              '<canvas class="f640-preview" width="200" height="228" aria-hidden="true" data-preset="' +
+              escapeHtml(preset.id) + '"></canvas>' +
+              '<span class="f640-choice-text"><span class="f640-name">' + escapeHtml(preset.name) +
+              '</span><span class="f640-description">' + escapeHtml(preset.description) +
+              '</span></span></span>',
+          };
+        }),
+      },
+    ],
   },
   {
     type: "submit",
-    defaultValue: "Save Settings",
+    defaultValue: "Apply theme",
   },
 ];
