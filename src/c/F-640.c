@@ -54,6 +54,11 @@ static void prv_apply_settings()
   text_layer_set_text_color(s_time_layer, settings.digits_color);
 }
 
+static void prv_beep(int hz)
+{
+  speaker_play_tone(hz, 30, 40, SpeakerWaveformSquare);
+}
+
 static void prv_inbox_received_handler(DictionaryIterator *iter, void *context)
 {
   APP_LOG(APP_LOG_LEVEL_DEBUG, "prv_inbox_received_handler start");
@@ -146,6 +151,13 @@ static void prv_tick_handler(struct tm *tick_time, TimeUnits units_changed)
   update_cal();
 }
 
+static void prv_window_appear()
+{
+  update_time();
+  update_cal();
+  prv_beep(4000);
+}
+
 static void prv_window_load(Window *window)
 {
   Layer *window_layer = window_get_root_layer(window);
@@ -231,8 +243,6 @@ static void prv_window_load(Window *window)
   };
   prv_load_settings();
   prv_apply_settings();
-
-  speaker_play_tone(4000, 30, 40, SpeakerWaveformSquare);
 }
 
 static void prv_window_unload(Window *window)
@@ -246,6 +256,7 @@ static void prv_init(void)
   window_set_window_handlers(s_window, (WindowHandlers){
                                            .load = prv_window_load,
                                            .unload = prv_window_unload,
+                                           .appear = prv_window_appear,
                                        });
   const bool animated = false;
   window_stack_push(s_window, animated);
