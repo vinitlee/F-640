@@ -1,7 +1,7 @@
 #include <pebble.h>
 #include "layers/DialLayer.h"
 #include "audio.h"
-#include "date_display.h"
+#include "layers/DateLayer.h"
 
 #define SETTINGS_KEY 0
 
@@ -11,12 +11,10 @@ static TextLayer *s_time_layer;
 static TextLayer *s_time_imprint_layer;
 static TextLayer *s_sec_layer;
 static TextLayer *s_sec_imprint_layer;
-static TextLayer *s_cal_layer;
-static TextLayer *s_cal_imprint_layer;
+static Layer *s_date_layer;
 
 static GFont s_font_time;
 static GFont s_font_seconds;
-static GFont s_font_date;
 
 static DialLayer *s_dial_layer;
 
@@ -58,6 +56,7 @@ static void prv_apply_settings()
       settings.deco_3_color,
       settings.mini_button_color);
   text_layer_set_text_color(s_time_layer, settings.digits_color);
+  date_layer_set_colors(s_date_layer, settings.digits_color, settings.shadow_color);
 }
 
 static void prv_inbox_received_handler(DictionaryIterator *iter, void *context)
@@ -141,9 +140,7 @@ static void update_cal()
   time_t temp = time(NULL);
   struct tm *tick_time = localtime(&temp);
 
-  static char s_cal_buffer[DATE_DISPLAY_BUFFER_SIZE];
-  date_display_format(s_cal_buffer, sizeof(s_cal_buffer), tick_time->tm_mon + 1, tick_time->tm_mday);
-  text_layer_set_text(s_cal_layer, s_cal_buffer);
+  date_layer_set_date(s_date_layer, tick_time->tm_mon + 1, tick_time->tm_mday);
 }
 
 static void prv_tick_handler(struct tm *tick_time, TimeUnits units_changed)
@@ -167,12 +164,9 @@ static void prv_window_load(Window *window)
   audio_init();
   s_font_time = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_48));
   s_font_seconds = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_32));
-  s_font_date = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_Clasio_8o_24));
 
   s_dial_layer = dial_layer_create(bounds);
   layer_add_child(window_layer, dial_layer_get_layer(s_dial_layer));
-
-  tick_timer_service_subscribe(MINUTE_UNIT, prv_tick_handler);
 
   light_set_color_rgb888(0x00FF4400);
 
@@ -211,39 +205,22 @@ static void prv_window_load(Window *window)
   text_layer_set_text_alignment(s_sec_imprint_layer, GTextAlignmentLeft);
   text_layer_set_text(s_sec_imprint_layer, "__");
 
-  text_frame = dial_layer_get_subframe(s_dial_layer);
-  text_frame.origin.x += 102;
-  text_frame.origin.y += 8;
-  // Reserve a fixed-width, right-aligned date field for one- and two-digit months.
-  // Its right edge stays fixed, so October-December cannot displace the day.
-  text_frame.size.w = dial_layer_get_subframe(s_dial_layer).size.w - 102;
-  s_cal_layer = text_layer_create(text_frame);
-  text_layer_set_font(s_cal_layer, s_font_date);
-  text_layer_set_text_color(s_cal_layer, GColorBlack);
-  text_layer_set_background_color(s_cal_layer, GColorClear);
-  text_layer_set_text_alignment(s_cal_layer, GTextAlignmentRight);
-  text_layer_set_text(s_cal_layer, "1-1");
-
-  s_cal_imprint_layer = text_layer_create(text_frame);
-  text_layer_set_font(s_cal_imprint_layer, s_font_date);
-  text_layer_set_text_color(s_cal_imprint_layer, GColorYellow);
-  text_layer_set_background_color(s_cal_imprint_layer, GColorClear);
-  text_layer_set_text_alignment(s_cal_imprint_layer, GTextAlignmentRight);
-  text_layer_set_text(s_cal_imprint_layer, "1__-__");
+  s_date_layer = date_layer_create(dial_layer_get_subframe(s_dial_layer));
 
   layer_add_child(window_layer, text_layer_get_layer(s_time_imprint_layer));
   layer_add_child(window_layer, text_layer_get_layer(s_time_layer));
   layer_add_child(window_layer, text_layer_get_layer(s_sec_imprint_layer));
   layer_add_child(window_layer, text_layer_get_layer(s_sec_layer));
-  layer_add_child(window_layer, text_layer_get_layer(s_cal_imprint_layer));
-  layer_add_child(window_layer, text_layer_get_layer(s_cal_layer));
+  if (s_date_layer) {
+    layer_add_child(window_layer, s_date_layer);
+  }
 
   // Fallbacks
   settings = (ClaySettings){
       .dial_color = GColorWhite,
-      .digits_color = GColorMagenta,
+      .digits_color = GColorBlack,
       .screen_color = GColorYellow,
-      .shadow_color = GColorMagenta,
+      .shadow_color = GColorRajah,
       .outer_bezel_color = GColorMagenta,
       .deco_1_color = GColorMagenta,
       .lines_color = GColorMagenta,
@@ -252,20 +229,22 @@ static void prv_window_load(Window *window)
   };
   prv_load_settings();
   prv_apply_settings();
+  update_cal();
+  tick_timer_service_subscribe(MINUTE_UNIT, prv_tick_handler);
 }
 
 static void prv_window_unload(Window *window)
 {
+  tick_timer_service_unsubscribe();
   text_layer_destroy(s_time_layer);
   text_layer_destroy(s_time_imprint_layer);
   text_layer_destroy(s_sec_layer);
   text_layer_destroy(s_sec_imprint_layer);
-  text_layer_destroy(s_cal_layer);
-  text_layer_destroy(s_cal_imprint_layer);
+  date_layer_destroy(s_date_layer);
+  s_date_layer = NULL;
   dial_layer_destroy(s_dial_layer);
   fonts_unload_custom_font(s_font_time);
   fonts_unload_custom_font(s_font_seconds);
-  fonts_unload_custom_font(s_font_date);
   audio_deinit();
 }
 
