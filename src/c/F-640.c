@@ -3,6 +3,7 @@
 #include "audio.h"
 #include "layers/DateLayer.h"
 #include "theme.h"
+#include "preferences.h"
 
 static Window *s_window;
 
@@ -18,6 +19,13 @@ static GFont s_font_seconds;
 static DialLayer *s_dial_layer;
 
 static Theme s_theme;
+static Preferences s_preferences;
+
+static void prv_apply_preferences(void)
+{
+  light_set_color_rgb888(s_preferences.backlight_rgb);
+  audio_set_enabled(s_preferences.beeps_enabled);
+}
 
 static void prv_apply_theme(void)
 {
@@ -34,6 +42,10 @@ static void prv_inbox_received_handler(DictionaryIterator *iter, void *context)
   theme_update_from_message(&s_theme, iter);
   prv_apply_theme();
   theme_save(&s_theme);
+  if (preferences_update_from_message(&s_preferences, iter)) {
+    prv_apply_preferences();
+    preferences_save(&s_preferences);
+  }
 }
 
 static void update_time()
@@ -90,7 +102,8 @@ static void prv_window_load(Window *window)
   s_dial_layer = dial_layer_create(bounds, &s_theme);
   layer_add_child(window_layer, dial_layer_get_layer(s_dial_layer));
 
-  light_set_color_rgb888(0x00FF4400);
+  s_preferences = preferences_load();
+  prv_apply_preferences();
 
   GRect text_frame = dial_layer_get_subframe(s_dial_layer);
   text_frame.origin.x += 4;
@@ -170,7 +183,7 @@ static void prv_init(void)
   window_stack_push(s_window, animated);
 
   app_message_register_inbox_received(prv_inbox_received_handler);
-  app_message_open(128, 128);
+  app_message_open(256, 128);
 }
 
 static void prv_deinit(void)

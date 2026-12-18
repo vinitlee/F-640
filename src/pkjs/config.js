@@ -1,4 +1,5 @@
 var themes = require("./presets");
+var preferences = require("./preferences");
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, function (c) {
@@ -10,6 +11,27 @@ module.exports = [
   {
     type: "heading",
     defaultValue: "F-640",
+  },
+  {
+    type: "section",
+    items: [
+      {
+        type: "select",
+        messageKey: "BacklightColor",
+        label: "Backlight",
+        defaultValue: preferences.defaultBacklightId,
+        options: preferences.backlights.map(function (backlight) {
+          return { value: backlight.id, label: backlight.name };
+        }),
+      },
+      {
+        type: "toggle",
+        messageKey: "BeepsEnabled",
+        label: "Beeps",
+        defaultValue: preferences.defaultBeepsEnabled,
+        description: "Play F-640's sound cues.",
+      },
+    ],
   },
   {
     type: "section",
@@ -36,6 +58,6 @@ module.exports = [
   },
   {
     type: "submit",
-    defaultValue: "Apply theme",
+    defaultValue: "Apply settings",
   },
 ];

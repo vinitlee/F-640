@@ -3,7 +3,8 @@ var themes = require("../src/pkjs/presets");
 var fields = require("../src/pkjs/theme.json");
 var mask = require("../src/pkjs/preview-mask.json");
 var config = require("../src/pkjs/config");
-var keys = require("../package.json").pebble.messageKeys;
+var keys = fields.map(function (field) { return field.messageKey; });
+assert.deepStrictEqual(require("../package.json").pebble.messageKeys.slice(0, keys.length), keys);
 var ids = {};
 
 assert.strictEqual(themes.defaultId, "original");
@@ -23,7 +24,7 @@ themes.presets.forEach(function (preset) {
     });
   });
 });
-var options = config[1].items[0].options;
+var options = config[2].items[0].options;
 assert.deepStrictEqual(options.map(function (option) { return option.value; }),
   themes.presets.map(function (preset) { return preset.id; }));
 var count = 0;

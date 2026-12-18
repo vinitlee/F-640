@@ -1,8 +1,8 @@
 # Theme configuration
 
 F-640's settings page presents named presets instead of individual color pickers.
-Tap a preview to select a palette, then **Apply theme** to close Clay and send
-the complete palette to the watch.
+Tap a preview to select a palette, then **Apply settings** to close Clay and send
+the complete palette and watch preferences to the watch.
 
 ## Adding or editing themes
 
@@ -37,5 +37,23 @@ The configuration page is a separate WebView, and Clay returns settings via
 AppMessage bridge there. The page previews selections locally and sends the
 watch one message on Apply; it does not attempt unsupported live updates.
 
-The outer black background, transparent backgrounds, and backlight remain
-outside the palette.
+The outer black background and transparent backgrounds remain outside the
+palette. The backlight and beeps are independent watch preferences, not part of
+a theme.
+
+## Watch preferences
+
+- `src/pkjs/preferences.js` defines five tunable RGB888 backlight choices:
+  Amber (original), F-91W green, EL blue, Cool white, and Red. These are backlight
+  RGB values, not limited to the 64-color reflective display palette. Amber
+  retains the original `0xFF4400`; the other four are starting points to tune on
+  hardware.
+- `src/c/preferences_config.h` contains the native factory defaults (amber,
+  beeps enabled); keep them in sync with the phone defaults.
+- `src/c/preferences.c` owns their AppMessage updates and persistence. Missing
+  keys retain existing settings. The watch applies them when it loads and on
+  receipt of changed settings. Phone selections are persisted after the watch
+  acknowledges them. Changing themes does not reset either preference.
+- All application sounds go through `audio_play()`, which honors the Beeps
+  toggle and the compile-time `AUDIO_ENABLED`. This does not control system
+  sounds or sounds from other apps.

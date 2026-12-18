@@ -32,7 +32,9 @@
       "TitleColor",
       "LinesColor",
       "DecalsColor",
-      "MiniButtonsColor"
+      "MiniButtonsColor",
+      "BacklightColor",
+      "BeepsEnabled"
     ],
     "resources": {
       "media": [
