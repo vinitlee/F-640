@@ -35,8 +35,8 @@ static void date_layer_update_proc(Layer *layer, GContext *ctx) {
   draw_slots(ctx, data->font, data->active, data->digits);
 }
 
-Layer *date_layer_create(GRect screen_frame) {
-  // Preserve the original right edge, but reserve the complete 101 px shadow.
+Layer *date_layer_create(GRect screen_frame, GColor digits, GColor shadow) {
+  // Preserve the original right edge, but reserve the complete 83 px shadow.
   GRect frame = GRect(screen_frame.origin.x + screen_frame.size.w - DATE_RIGHT_MARGIN - DATE_DISPLAY_WIDTH,
                       screen_frame.origin.y + DATE_TOP_MARGIN,
                       DATE_DISPLAY_WIDTH, DATE_HEIGHT);
@@ -50,8 +50,8 @@ Layer *date_layer_create(GRect screen_frame) {
     layer_destroy(layer);
     return NULL;
   }
-  data->digits = GColorBlack;
-  data->shadow = GColorRajah;
+  data->digits = digits;
+  data->shadow = shadow;
   data->active[0] = '\0';
   layer_set_update_proc(layer, date_layer_update_proc);
   return layer;
