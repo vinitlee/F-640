@@ -4,12 +4,13 @@ var customClay = require("./custom-clay");
 var themes = require("./presets");
 var preferences = require("./preferences");
 var preview = require("./preview-mask.json");
+var displayPreview = require("./display-preview");
 
 // Manual handling lets the UI choose stable IDs while sending actual RGB
 // values and preferences to the watch.
 var clay = new Clay(config, customClay, {
   autoHandleEvents: false,
-  userData: { themes: themes.presets, preview: preview },
+  userData: { themes: themes.presets, preview: preview, displayPalette: displayPreview.palette },
 });
 
 Pebble.addEventListener("showConfiguration", function () {

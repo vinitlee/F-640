@@ -3,6 +3,8 @@ var themes = require("../src/pkjs/presets");
 var fields = require("../src/pkjs/theme.json");
 var mask = require("../src/pkjs/preview-mask.json");
 var config = require("../src/pkjs/config");
+var displayPreview = require("../src/pkjs/display-preview");
+var calibration = require("../src/pkjs/display-calibration.json");
 var keys = fields.map(function (field) { return field.messageKey; });
 assert.deepStrictEqual(require("../package.json").pebble.messageKeys.slice(0, keys.length), keys);
 var ids = {};
@@ -69,7 +71,7 @@ global.document = {
 require("../src/pkjs/custom-clay").call({
   EVENTS: { AFTER_BUILD: "after" },
   on: function (event, callback) { afterBuild = callback; },
-  meta: { userData: { themes: themes.presets, preview: mask } },
+  meta: { userData: { themes: themes.presets, preview: mask, displayPalette: displayPreview.palette } },
   getItemById: function () { return { $element: [group] }; },
 });
 afterBuild();
@@ -78,11 +80,11 @@ themes.presets.forEach(function (preset) {
   var frame = rendered[preset.id], offset = 0;
   for (var i = 0; i < mask.runs.length; i += 2) {
     var role = mask.roles[mask.runs[i + 1]];
-    var color = role === "Background" ? 0 : parseInt(preset.colors[role], 16);
+    var color = displayPreview.palette[role === "Background" ? 0 : parseInt(preset.colors[role], 16)];
     for (var n = 0; n < mask.runs[i]; n++) {
-      assert.strictEqual(frame[offset++], (color >> 16) & 255);
-      assert.strictEqual(frame[offset++], (color >> 8) & 255);
-      assert.strictEqual(frame[offset++], color & 255);
+      assert.strictEqual(frame[offset++], color[0]);
+      assert.strictEqual(frame[offset++], color[1]);
+      assert.strictEqual(frame[offset++], color[2]);
       assert.strictEqual(frame[offset++], 255);
     }
   }
@@ -94,3 +96,40 @@ assert(!labels[0].highlighted);
 assert(labels[themes.presets.length - 1].highlighted);
 delete global.document;
 console.log("All preview pixels and selection highlighting passed the WebView mock.");
+
+// Native RGB222 stays unchanged; calibrated RGB is used only by the thumbnails.
+assert.strictEqual(calibration.lab.length, 64);
+assert.strictEqual(Object.keys(displayPreview.palette).length, 64);
+function approxRgb(actual, expected) {
+  actual.forEach(function (c, i) { assert(Math.abs(c - expected[i]) <= 1); });
+}
+approxRgb(displayPreview.labToRgb(calibration.lab[0], 1), [75, 81, 84]);
+approxRgb(displayPreview.labToRgb(calibration.lab[1], 1), [85, 97, 116]);
+approxRgb(displayPreview.labToRgb(calibration.lab[63], 1), [164, 171, 165]);
+calibration.lab.forEach(function (lab, index) {
+  assert.strictEqual(lab.length, 3);
+  lab.forEach(function (c) { assert(Number.isFinite(c)); });
+  var native = displayPreview.nativeRgbForIndex(index);
+  [0, 8, 16].forEach(function (shift) { assert(((native >> shift) & 255) % 85 === 0); });
+  assert.deepStrictEqual(displayPreview.palette[native],
+    displayPreview.labToRgb(lab, calibration.previewContrast));
+  displayPreview.palette[native].forEach(function (c) { assert(Number.isInteger(c) && c >= 0 && c <= 255); });
+});
+assert.strictEqual(displayPreview.nativeRgbForIndex(63), 0xffffff);
+assert.strictEqual(displayPreview.nativeRgbForIndex(1), 0x000055);
+function labFor(color) {
+  var hex = parseInt(color, 16);
+  var index = ((hex >> 16) & 255) / 85 * 16 + ((hex >> 8) & 255) / 85 * 4 + (hex & 255) / 85;
+  return calibration.lab[index];
+}
+themes.presets.forEach(function (preset) {
+  var bg = labFor(preset.colors.ScreenColor);
+  var shadow = labFor(preset.colors.ShadowColor);
+  var digit = labFor(preset.colors.DigitsColor);
+  var gap = Math.abs(bg[0] - shadow[0]);
+  assert(gap >= 3.5 && gap <= 6, preset.id + ": inactive contrast");
+  assert(Math.abs(bg[0] - digit[0]) >= 25, preset.id + ": active contrast");
+  assert(Math.hypot(bg[1] - shadow[1], bg[2] - shadow[2]) <= 4.5, preset.id + ": chromatic match");
+  assert((bg[0] - shadow[0]) * (bg[0] - digit[0]) > 0, preset.id + ": polarity");
+});
+console.log("64 measured colors, Lab conversion, and LCD contrast targets passed.");

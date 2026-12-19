@@ -8,7 +8,7 @@
   {
     "id": "resin",
     "name": "Classic Resin",
-    "description": "Black case, slate trim, red accents and an olive LCD.",
+    "description": "Black resin, slate trim and a green-tinted LCD.",
     "colors": {
       "DialColor": "0x000000",
       "OuterBezelColor": "0x555555",
@@ -16,7 +16,7 @@
       "LinesColor": "0xAAAAAA",
       "DecalsColor": "0xAAAAAA",
       "MiniButtonsColor": "0xAA0000",
-      "ScreenColor": "0xAAAA55",
+      "ScreenColor": "0x55FF55",
       "ShadowColor": "0x55AA55",
       "DigitsColor": "0x000000"
     }
@@ -24,39 +24,39 @@
   {
     "id": "steel",
     "name": "Silver Steel",
-    "description": "Silver dial, blue details and a neutral LCD.",
+    "description": "Silver dial, blue details and a neutral gray LCD.",
     "colors": {
       "DialColor": "0xAAAAAA",
       "OuterBezelColor": "0x555555",
       "TitleColor": "0x000000",
-      "LinesColor": "0x555555",
+      "LinesColor": "0x000000",
       "DecalsColor": "0x000055",
       "MiniButtonsColor": "0x000055",
-      "ScreenColor": "0xAAAAAA",
-      "ShadowColor": "0xAAAA55",
+      "ScreenColor": "0xFFFFFF",
+      "ShadowColor": "0xAAAAAA",
       "DigitsColor": "0x000000"
     }
   },
   {
     "id": "gold",
     "name": "Champagne Gold",
-    "description": "Gold-tone case, dark lettering and a warm display.",
+    "description": "Warm gold-tone case, black lettering and a champagne LCD.",
     "colors": {
-      "DialColor": "0xAAAA55",
-      "OuterBezelColor": "0xFFFF55",
+      "DialColor": "0xFFAA00",
+      "OuterBezelColor": "0xFFFF00",
       "TitleColor": "0x000000",
-      "LinesColor": "0x555500",
+      "LinesColor": "0x000000",
       "DecalsColor": "0x000000",
-      "MiniButtonsColor": "0x555500",
-      "ScreenColor": "0xFFFFAA",
-      "ShadowColor": "0xAAAA55",
+      "MiniButtonsColor": "0x550000",
+      "ScreenColor": "0xFFFF55",
+      "ShadowColor": "0xFFAA00",
       "DigitsColor": "0x000000"
     }
   },
   {
     "id": "marine",
     "name": "Marine Sport",
-    "description": "Navy, teal and orange with a pale green LCD.",
+    "description": "Navy, teal and warm accents with a cool cyan LCD.",
     "colors": {
       "DialColor": "0x000055",
       "OuterBezelColor": "0x00AAAA",
@@ -64,31 +64,31 @@
       "LinesColor": "0xAAAAAA",
       "DecalsColor": "0x55FFFF",
       "MiniButtonsColor": "0xFF5500",
-      "ScreenColor": "0xAAFFAA",
-      "ShadowColor": "0xAAAA55",
+      "ScreenColor": "0x55FFFF",
+      "ShadowColor": "0x55AAAA",
       "DigitsColor": "0x000000"
     }
   },
   {
     "id": "utility",
     "name": "Utility Yellow",
-    "description": "Hi-vis amber resin, black detailing and a gray LCD.",
+    "description": "Yellow resin, black detailing and a cool gray LCD.",
     "colors": {
-      "DialColor": "0xFFAA00",
-      "OuterBezelColor": "0x555500",
+      "DialColor": "0xFFFF00",
+      "OuterBezelColor": "0x000000",
       "TitleColor": "0x000000",
-      "LinesColor": "0x555500",
+      "LinesColor": "0x000000",
       "DecalsColor": "0x000000",
       "MiniButtonsColor": "0xAA0000",
-      "ScreenColor": "0xAAAAAA",
-      "ShadowColor": "0xAAAA55",
+      "ScreenColor": "0xAAFFFF",
+      "ShadowColor": "0xAAAAAA",
       "DigitsColor": "0x000000"
     }
   },
   {
     "id": "negative",
     "name": "Negative LCD",
-    "description": "Graphite case, subdued markings and light-on-dark digits.",
+    "description": "Graphite case and a blue negative LCD with pale digits.",
     "colors": {
       "DialColor": "0x000000",
       "OuterBezelColor": "0x555555",
@@ -96,9 +96,9 @@
       "LinesColor": "0x555555",
       "DecalsColor": "0xAAAAAA",
       "MiniButtonsColor": "0xAAAAAA",
-      "ScreenColor": "0x000000",
-      "ShadowColor": "0x555555",
-      "DigitsColor": "0xAAAAAA"
+      "ScreenColor": "0x000055",
+      "ShadowColor": "0x0000AA",
+      "DigitsColor": "0xFFFFFF"
     }
   }
 ]

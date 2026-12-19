@@ -13,7 +13,8 @@ the complete palette and watch preferences to the watch.
   message keys. Missing overrides inherit Original. Keep IDs stable so users'
   saved selections can be restored.
 - Use the Pebble 64-color RGB palette: each channel is 00, 55, AA or FF. The
-  phone preview displays these same values.
+  watch receives only these native values; the phone preview uses the measured
+  appearance of each native color.
 - `src/pkjs/presets.js` resolves each preset and converts its colors into
   numeric AppMessage values.
 - `tools/generate_theme.py` generates `src/c/theme_config.h` from the default
@@ -28,7 +29,24 @@ the complete palette and watch preferences to the watch.
 project's existing PBF glyphs and PNG decorations using Emery layout dimensions.
 All preset thumbnails are recolored from that single mask at page load; changing
 a palette does not require regenerating images. It is a representative preview,
-not a live watch screenshot or exact emulator render. To regenerate it after
+not a live watch screenshot or exact emulator render.
+
+### Reflective display calibration
+
+`src/pkjs/display-calibration.json` stores the measured CIELAB triplets for all
+64 native colors in RGB222 index order (red level × 16 + green level × 4 + blue
+level). The initial data comes from a quick camera pass, not a calibrated Nix
+measurement. Only L*, a*, and b* are used; the mislabeled BGR camera columns are
+not included. `src/pkjs/display-preview.js` assumes D65 and converts Lab to sRGB
+for the phone thumbnails, applying a configurable 1.35× L* contrast around
+L*=50 while preserving a* and b*. Set `previewContrast` to 1 for the unadjusted
+Lab-to-sRGB appearance. This adjustment never affects the native palette or
+AppMessage. The fixed black display background is calibrated too.
+
+The original LCD remains unchanged and is the design reference: inactive gap
+4.2 L*, chromatic gap about 2.3 in the a*/b* plane. The revised presets target
+roughly 4–5 L* inactive contrast, minimal chromatic mismatch, and at least 25 L*
+active contrast. On-watch viewing should confirm these provisional estimates. To regenerate it after
 artwork or geometry changes, run `python3 tools/generate_preview.py` with
 Pillow installed. Pillow is not required for a normal Pebble build.
 

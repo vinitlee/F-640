@@ -29,7 +29,6 @@ module.exports = [
         messageKey: "BeepsEnabled",
         label: "Beeps",
         defaultValue: preferences.defaultBeepsEnabled,
-        description: "Play F-640's sound cues.",
       },
     ],
   },
