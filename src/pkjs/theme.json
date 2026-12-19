@@ -1,0 +1,56 @@
+[
+  {
+    "field": "dial_color",
+    "messageKey": "DialColor",
+    "defaultValue": "0x000000",
+    "label": "Dial"
+  },
+  {
+    "field": "digits_color",
+    "messageKey": "DigitsColor",
+    "defaultValue": "0x000000",
+    "label": "Digits"
+  },
+  {
+    "field": "screen_color",
+    "messageKey": "ScreenColor",
+    "defaultValue": "0xFFFFAA",
+    "label": "Screen"
+  },
+  {
+    "field": "shadow_color",
+    "messageKey": "ShadowColor",
+    "defaultValue": "0xFFAA55",
+    "label": "Shadow"
+  },
+  {
+    "field": "outer_bezel_color",
+    "messageKey": "OuterBezelColor",
+    "defaultValue": "0x0000FF",
+    "label": "Outer Bezel"
+  },
+  {
+    "field": "deco_1_color",
+    "messageKey": "TitleColor",
+    "defaultValue": "0xFFFFFF",
+    "label": "Title"
+  },
+  {
+    "field": "lines_color",
+    "messageKey": "LinesColor",
+    "defaultValue": "0xAAAAAA",
+    "label": "Lines"
+  },
+  {
+    "field": "deco_3_color",
+    "messageKey": "DecalsColor",
+    "defaultValue": "0xAAAA55",
+    "label": "Decals"
+  },
+  {
+    "field": "mini_button_color",
+    "messageKey": "MiniButtonsColor",
+    "defaultValue": "0xAA0000",
+    "label": "Mini Buttons"
+  }
+]

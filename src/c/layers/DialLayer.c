@@ -7,15 +7,7 @@ struct DialLayer
 
 typedef struct
 {
-    GColor dial_color;
-    GColor digits_color;
-    GColor screen_color;
-    GColor shadow_color;
-    GColor outer_bezel_color;
-    GColor deco_1_color;
-    GColor lines_color;
-    GColor deco_3_color;
-    GColor mini_button_color;
+    Theme theme;
     GColor deco_1_palette[2];
     GColor deco_2_palette[2];
     GColor deco_3_palette[2];
@@ -55,34 +47,34 @@ static void dial_layer_update_proc(Layer *layer, GContext *ctx)
     graphics_context_set_antialiased(ctx, true);
     // Outer Bezel
     GRect outer_bezel_rect = data->outer_bezel_rect;
-    graphics_context_set_fill_color(ctx, data->dial_color);
+    graphics_context_set_fill_color(ctx, data->theme.dial_color);
     graphics_fill_rect(ctx, outer_bezel_rect, 30, GCornersAll);
-    graphics_context_set_stroke_color(ctx, data->outer_bezel_color);
+    graphics_context_set_stroke_color(ctx, data->theme.outer_bezel_color);
     graphics_context_set_stroke_width(ctx, 4);
     graphics_draw_round_rect(ctx, outer_bezel_rect, 30);
 
     // Screen
     GRect screen_rect = data->screen_rect;
-    graphics_context_set_fill_color(ctx, data->screen_color);
+    graphics_context_set_fill_color(ctx, data->theme.screen_color);
     graphics_fill_rect(ctx, screen_rect, 11, GCornersAll);
 
     // Inner Bezel
     GRect inner_bezel_rect = data->inner_bezel_rect;
-    graphics_context_set_stroke_color(ctx, data->lines_color);
+    graphics_context_set_stroke_color(ctx, data->theme.lines_color);
     graphics_context_set_stroke_width(ctx, 1);
     graphics_draw_round_rect(ctx, inner_bezel_rect, 15);
 
     // Top
     graphics_context_set_antialiased(ctx, false);
     // Divider
-    graphics_context_set_stroke_color(ctx, data->lines_color);
+    graphics_context_set_stroke_color(ctx, data->theme.lines_color);
     graphics_context_set_stroke_width(ctx, 1);
     graphics_draw_line(ctx, data->divider_line[0], data->divider_line[1]);
 
     // Button Labels
     // Rects
     GRect label_rect = GRect(0, 0, 11, 5);
-    graphics_context_set_fill_color(ctx, data->mini_button_color);
+    graphics_context_set_fill_color(ctx, data->theme.mini_button_color);
     label_rect.origin = data->divider_line[0];
     label_rect.origin.y += 4;
 
@@ -108,7 +100,7 @@ static void dial_layer_update_proc(Layer *layer, GContext *ctx)
     graphics_draw_bitmap_in_rect(ctx, data->ip_rating_bmp, data->ip_rating_rect);
     graphics_draw_bitmap_in_rect(ctx, data->core_bmp, data->core_rect);
 }
-DialLayer *dial_layer_create(GRect frame)
+DialLayer *dial_layer_create(GRect frame, const Theme *theme)
 {
     DialLayer *self = malloc(sizeof(*self));
     if (!self)
@@ -141,16 +133,7 @@ DialLayer *dial_layer_create(GRect frame)
     data->core_bmp = gbitmap_create_with_resource(RESOURCE_ID_DECO_CORE);
 
     dial_layer_layout(self);
-    dial_layer_set_colors(self,
-                          GColorBlack,
-                          GColorBlack,
-                          GColorPastelYellow,
-                          GColorRajah,
-                          GColorBlue,
-                          GColorWhite,
-                          GColorLightGray,
-                          GColorBrass,
-                          GColorDarkCandyAppleRed);
+    dial_layer_set_theme(self, theme);
 
     layer_set_update_proc(self->layer, dial_layer_update_proc);
 
@@ -200,35 +183,18 @@ void dial_layer_layout(DialLayer *self)
     data->ip_rating_rect.origin.x += 6;
     data->core_rect.origin.x -= 6;
 }
-void dial_layer_set_colors(DialLayer *self,
-                           GColor dial_color,
-                           GColor digits_color,
-                           GColor screen_color,
-                           GColor shadow_color,
-                           GColor outer_bezel_color,
-                           GColor deco_1_color,
-                           GColor lines_color,
-                           GColor deco_3_color,
-                           GColor mini_button_color)
+void dial_layer_set_theme(DialLayer *self, const Theme *theme)
 {
     DialLayerData *data = dial_layer_get_data(self);
-    data->dial_color = dial_color;
-    data->digits_color = digits_color;
-    data->screen_color = screen_color;
-    data->shadow_color = shadow_color;
-    data->outer_bezel_color = outer_bezel_color;
-    data->deco_1_color = deco_1_color;
-    data->lines_color = lines_color;
-    data->deco_3_color = deco_3_color;
-    data->mini_button_color = mini_button_color;
+    data->theme = *theme;
 
     data->deco_1_palette[1] = GColorClear;
     data->deco_2_palette[1] = GColorClear;
     data->deco_3_palette[1] = GColorClear;
 
-    data->deco_1_palette[0] = data->deco_1_color;
-    data->deco_2_palette[0] = data->lines_color;
-    data->deco_3_palette[0] = data->deco_3_color;
+    data->deco_1_palette[0] = data->theme.deco_1_color;
+    data->deco_2_palette[0] = data->theme.lines_color;
+    data->deco_3_palette[0] = data->theme.deco_3_color;
 
     gbitmap_set_palette(data->logo_bmp, data->deco_1_palette, false);
 

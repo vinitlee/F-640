@@ -4,6 +4,8 @@
 # Feel free to customize this to your needs.
 #
 import os.path
+import subprocess
+import sys
 
 top = '.'
 out = 'build'
@@ -24,6 +26,8 @@ def configure(ctx):
 
 
 def build(ctx):
+    # Keep the native palette schema in sync with the Clay manifest.
+    subprocess.check_call([sys.executable, os.path.join(ctx.path.abspath(), 'tools/generate_theme.py')])
     ctx.load('pebble_sdk')
 
     build_worker = os.path.exists('worker_src')
